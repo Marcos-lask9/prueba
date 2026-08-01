@@ -39,7 +39,8 @@ Desde la perspectiva del software, se desarrolló un sistema eficiente y de bajo
 
 
 ## Registro de versiones
-
+<div align="center">
+  
 | Revisión | Cambios realizados | Fecha |
 | :---: | --- | :---: |
 | 1.0 | Creación del esqueleto y estructura base del documento. | 11/07/2026 |
@@ -48,6 +49,8 @@ Desde la perspectiva del software, se desarrolló un sistema eficiente y de bajo
 | 1.3 | Correcciones según devolución de segunda entrega| 01/08/2026 |
 
 <em>Tabla 0.1 — Registro de versiones del documento.</em><br><br>
+
+</div>
 
 ---
 
@@ -114,8 +117,7 @@ Se plantea la construcción de un prototipo de control de acceso autónomo y de 
 
 Para dimensionar el trabajo y contextualizar la solución desarrollada, se relevó la oferta disponible en el mercado argentino, identificando dos grandes familias de productos: las cerraduras digitales económicas de teclado y las cajas de seguridad de gama alta con dial de combinación.
 
-**1. Producto de gama de entrada:** 
-[Link: Caja fuerte digital y llave](https://www.mercadolibre.com.ar/caja-fuerte-caja-digital-y-llave-global-23x17x17cm-negra-oficina-hogar/p/MLA34953591)
+**1. Producto de gama de entrada:** [Link caja fuerte digital y llave (Mercado Libre)](https://www.mercadolibre.com.ar/caja-fuerte-caja-digital-y-llave-global-23x17x17cm-negra-oficina-hogar/p/MLA34953591)
 
 
 <div align="center">
@@ -126,8 +128,7 @@ Para dimensionar el trabajo y contextualizar la solución desarrollada, se relev
 * Características: Gabinete de acero compacto de 3 kg con teclado electrónico de membrana (código programable de 3 a 8 dígitos) y cerradura mecánica de emergencia. Cuenta con cierre por doble pasador motorizado, bloqueo temporal tras tres intentos fallidos e indicadores LED simples (abierto, batería baja, bloqueado).
 * Costo aproximado: ~$85.000 ARS ($57 USD).
 
-**2. Producto de gama alta / industrial:**  
-[Link: Caja fuerte con dial SentrySafe](https://www.mercadolibre.com.ar/caja-fuerte-sentrysafe-a-prueba-de-fuego-y-agua-082-pies-negro/p/MLA63399897 )
+**2. Producto de gama alta / industrial:** [Link caja fuerte con dial SentrySafe (Mercado Libre)](https://www.mercadolibre.com.ar/caja-fuerte-sentrysafe-a-prueba-de-fuego-y-agua-082-pies-negro/p/MLA63399897 )
 
 
 <div align="center">
@@ -304,12 +305,18 @@ En la Figura 2.5 se observa el micro servomotor SG90, el cual actúa como traba 
 
 ### 2.3.6 Sensores digitales
 
-En la Figura 2.6 se muestra el sensor magnético (MC-38) para la detección de la apertura de la puerta conectado al pin PA1.
+En la Figura 2.6 se muestra el sensor magnético (MC-38), el cual se instala en la puerta del gabinete y se conecta al pin PA1 para detectar de forma pasiva si la misma ha sido abierta. Por otro lado, en la Figura 2.7 se observa el pulsador conectado al pin PB0, el cual actúa como botón de confirmación físico para que el usuario valide cada dígito ingresado con el dial. Ambos componentes cuentan con fitros de antirrebote implementadas por *software* para garantizar que las lecturas sean estables y libres de ruido.
 
-<div align="center">
-<img width="500" alt="Sensores digitales" src="https://github.com/Matias-J-Sanchez-Q/tdse-tf_2026-1erC_2-02/raw/main/Imagenes/SENSOR_MAGNETICO.jpg" />
-<p><em>Figura 2.6: Sensor magnético (MC-38). </em></p>
-</div>
+<table align="center">
+  <tr>
+    <td align="center"><img width="300" alt="Sensor magnético" src="https://github.com/Matias-J-Sanchez-Q/tdse-tf_2026-1erC_2-02/raw/main/Imagenes/SENSOR_MAGNETICO.jpg" /></td>
+    <td align="center"><img width="300" alt="Botón de confirmación" src="https://github.com/Matias-J-Sanchez-Q/tdse-tf_2026-1erC_2-02/raw/Matias-J-Sanchez-Q-patch-1/Imagenes/boton.jpg" /></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Figura 2.6: Sensor magnético (MC-38).</em></td>
+    <td align="center"><em>Figura 2.7: Botón de confirmación.</em></td>
+  </tr>
+</table>
 
 ---
 
@@ -372,6 +379,8 @@ Para complementar los diagramas teóricos, las Figuras 3.5 a 3.7 documentan el m
 </div>
 
 La Tabla 3.1 resume la asignación de pines que se desprende de las Figuras 3.2 a 3.4.
+
+<div align="center">
  
 | Periférico | Pin(es) | Función |
 | :--- | :--- | :--- |
@@ -388,17 +397,19 @@ La Tabla 3.1 resume la asignación de pines que se desprende de las Figuras 3.2 
  
 <p align="center"><em>Tabla 3.1: Asignación de pines del sistema.</em></p>
 
+</div>
+
 ## 3.2 Diseño del firmware
  
 En esta sección se detalla la concepción y estructura del software desarrollado para el microcontrolador. El firmware fue diseñado bajo un enfoque *bare-metal* fuertemente orientado a eventos, priorizando la modularidad, el determinismo temporal y la eficiencia energética. A continuación se describe la arquitectura de ejecución elegida, las configuraciones críticas del reloj del sistema y la implementación de la lógica de control mediante máquinas de estado finito no bloqueantes. 
  
 ### 3.2.1 Arquitectura: ejecutivo cíclico y Event-Triggered System
  
-El firmware se organiza como un **ejecutivo cíclico** gobernado por el `SysTick`, configurado a 1000 ticks por segundo. El *callback* del SysTick incrementa un contador de ticks pendientes; el lazo principal detecta ese contador y, por cada tick pendiente, ejecuta **una vuelta completa** de la lista de tareas en el orden fijo que ilustra la Figura 3.9:
+El firmware se organiza como un ejecutivo cíclico gobernado por el `SysTick`, configurado a 1000 ticks por segundo. El *callback* del SysTick incrementa un contador de ticks pendientes; el lazo principal detecta ese contador y, por cada tick pendiente, ejecuta una vuelta completa de la lista de tareas en el orden fijo que ilustra la Figura 3.9:
 
 
 <div align="center">
-<img width="900" alt="ejecutivo ciclico" src="https://raw.githubusercontent.com/Matias-J-Sanchez-Q/tdse-tf_2026-1erC_2-02/main/escrutar.jpeg" />
+<img width="650" alt="ejecutivo ciclico" src="https://raw.githubusercontent.com/Matias-J-Sanchez-Q/tdse-tf_2026-1erC_2-02/main/escrutar.jpeg" />
 <p><em>Figura 3.9: Orden de despacho de las tareas dentro de una vuelta del ejecutivo cíclico.</em></p>
 </div>
  
@@ -423,6 +434,8 @@ El sistema opera a **64 MHz** (HSI 8 MHz ÷ 2 × PLL 16). Esta configuración ex
 El sistema implementa cinco FSM independientes, una por tarea. Solo una de ellas concentra la lógica de negocio; las cuatro restantes son de servicio y traducen eventos de hardware en eventos de aplicación, o viceversa.
  
 **FSM del sistema (`task_system`)** — es la única tarea con lógica de negocio y no accede a ningún periférico. Sus estados se corresponden con los tres modos de operación exigidos por la consigna según la distribución que resume la Tabla 3.2.
+
+<div align="center">
  
 | Modo | Estados |
 | :--- | :--- |
@@ -430,7 +443,9 @@ El sistema implementa cinco FSM independientes, una por tarea. Solo una de ellas
 | SET_UP | `ST_SYS_CHANGE`, `ST_SYS_MENU_SELECT`, `ST_SYS_MENU_LOG`, `ST_SYS_MENU_CLOCK` |
 | REPOSO | `ST_SYS_SLEEP` |
  
-<p align="center"><em>Tabla 3.2: Correspondencia entre modos de operación y estados de la FSM del sistema.</em></p>
+<em>Tabla 3.2: Correspondencia entre modos de operación y estados de la FSM del sistema.</em>
+
+</div>
 
 En la Figura 3.10 se presenta el diagrama de la máquina de estados del sistema. Se observa que, tras el reset, la FSM adopta como estado inicial ST_SYS_VERIFY, correspondiente al modo NORMAL: es el estado en el que el sistema pasa la mayor parte del tiempo y el único desde el cual puede liberarse la traba.
  
@@ -474,8 +489,6 @@ En el video disponible en este [link](https://drive.google.com/file/d/1aX3uYLCGl
 <p><em>Figura 4.1: Captura de pantalla del ensayo de integración mostrando la validación del acceso.</em></p>
 </div>
 
-En el registro audiovisual se demuestra el funcionamiento completo del prototipo, partiendo desde el modo de reposo hasta la apertura exitosa del cerrojo tras ingresar la clave correspondiente mediante el dial analógico como se muestra en la Figura 4.1. Asimismo, se expone la respuesta del sistema ante una contraseña inválida y el accionamiento de las alertas visuales y sonoras.
-
 ## 4.2 Pruebas funcionales de hardware y firmware
 
 Para verificar la correcta integración de los componentes antes del despliegue final sobre el prototipo, se realizaron diversas pruebas funcionales de validación tanto a nivel físico como lógico, resumidas en la Tabla 4.1.
@@ -503,12 +516,17 @@ La Figura 4.2 reproduce la salida del *Build Analyzer* de STM32CubeIDE para el b
 
 Para facilitar el análisis de estos resultados, la Tabla 4.1 consolida el tamaño de cada sección del binario (`.text`, `.data` y `.bss`) y su impacto directo sobre la ocupación efectiva en las regiones físicas del microcontrolador STM32F103RB.
 
+<div align="center">
+
 | Región Física | Secciones del Binario | Usado [Bytes] | Total Disponible [Bytes] | Ocupación |
 | :--- | :--- | :---: | :---: | :---: |
 | **FLASH** | `.text` (34.476) + `.data` (188) | 34.664 | 131.072 | **26,45 %** |
 | **RAM** | `.bss` (2.868) + `.data` (188) | 3.056 | 20.480 | **14,92 %** |
 
-<p align="center"><em>Tabla 4.1: Desglose de secciones del binario y ocupación de memoria.</em></p>
+<em>Tabla 4.1: Desglose de secciones del binario y ocupación de memoria.</em>
+
+</div>
+
 
 Como se observa en la métrica final, el firmware utiliza aproximadamente un cuarto de la memoria de programa (FLASH) disponible y menos de un sexto de la memoria dinámica (RAM), dejando un margen operativo sumamente holgado para las mejoras y expansiones propuestas en la sección 5.2.
  
@@ -531,11 +549,15 @@ Todas estas variables son inspeccionables por *Live Expressions* en el arreglo `
  
 La Tabla 4.3 presenta los tiempos de ejecución medidos sobre la vuelta completa del ejecutivo cíclico descrito en la Figura 3.9.
  
+<div align="center">
+
 | Tarea | BCET [µs] | WCET [µs] |
 | :--- | :---: | :---: |
 | **Vuelta completa** | 300 | 615 |
- 
-<p align="center"><em>Tabla 4.3: Tiempos de ejecución medidos mediante el contador DWT.</em></p>
+
+<em>Tabla 4.3: Tiempos de ejecución medidos mediante el contador DWT.</em>
+
+</div>
 
 Como se observa en los resultados empíricos, el tiempo de ejecución en el peor de los casos (WCET) consume un máximo de 615 µs frente a la ventana temporal estricta de 1000 µs impuesta por el *SysTick*, mientras que el mejor caso (BCET) requiere apenas 300 µs. Esto demuestra que el sistema es determinista y está libre de sobrepasos (*overruns*), dejando un margen operativo temporal holgado (de al menos 385 µs) para absorber las mejoras y expansiones de firmware propuestas en la sección 5.2  sin riesgo de colgar el sistema.
 
@@ -563,14 +585,18 @@ Para evaluar el impacto energético del sistema, se procedió a medir exclusivam
 * Se registraron los valores en tres escenarios clave: durante la validación de clave, al accionar el servomotor y durante la suspensión del procesador (modo reposo).
 
 La Tabla 4.4 resume el consumo medido en los tres regímenes de operación del sistema.
- 
+
+<div align="center">
+  
 | Modo de operación | Corriente |
 | :--- | :---: |
 | Ingresando clave (NORMAL) | 7,6 mA |
 | Apertura de puerta (servo + lógica) | 12,4 mA |
 | Reposo (display off + WFI) | 4,7 mA |
  
-<p align="center"><em>Tabla 4.4: Consumo energético del sistema por modo de operación.</em></p>
+<em>Tabla 4.4: Consumo energético del sistema por modo de operación.</em>
+
+</div>
 
 La comparación entre la primera y la tercera fila de la Tabla 4.4 cuantifica el efecto de la estrategia de bajo consumo descrita en la sección 3.4: apagar el LCD y suspender el CPU reduce la corriente a poco más de la mitad respecto del modo activo.
  
